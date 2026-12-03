@@ -12,7 +12,7 @@ import numpy as np
 from config import (
     DATA_DIR, RESULT_DIR, FLOW_FILE, AREA_FILE,
     HEATMAP_MATCH_THRESHOLD, HEATMAP_WINDOW_SIZE, BATCH_SIZE, TARGET_DATE,
-    LAT_MIN, LAT_MAX, LON_MIN, LON_MAX
+    LAT_MIN, LAT_MAX, LON_MIN, LON_MAX,RES_CSV_DIR
 )
 from utils import haversine
 
@@ -23,7 +23,7 @@ def heatmap_analysis():
     print("【实时商圈热力分析 heatmap.py】")
     print("=" * 60)
 
-    # --------步骤1 读取实时流数据(无表头)--------
+    # --------步骤1 读取实时流数据.csv(无表头)--------
     stream_path = os.path.join(DATA_DIR, FLOW_FILE)
     stream_df = pd.read_csv(stream_path, header=None, dtype=str)
     stream_df.columns = ["time", "基站编码", "lon", "lat"]
@@ -43,7 +43,7 @@ def heatmap_analysis():
     stream_df = stream_df.sort_values("time_dt").reset_index(drop=True)
     print(f"步骤2｜范围过滤完成，有效实时流：{len(stream_df)} 行")
 
-    # --------步骤3 读取商业区数据(无表头)--------
+    # --------步骤3 读取商业区数据.csv(无表头)--------
     area_path = os.path.join(DATA_DIR, AREA_FILE)
     biz_df = pd.read_csv(area_path, header=None, dtype=str)
     biz_df.columns = ["lon", "lat", "biz_name"]
@@ -94,8 +94,11 @@ def heatmap_analysis():
     heatmap_df["time"] = heatmap_df["time"].dt.strftime("%Y-%m-%d %H:%M:%S")
 
     # --------步骤6 输出结果文件--------
-    out_csv = os.path.join(RESULT_DIR, "heatmap_result.csv")
+    # 输出路径
+    out_csv = os.path.join(RES_CSV_DIR, "heatmap_result.csv")
+    # 输出文件
     heatmap_df.to_csv(out_csv, index=False, encoding="utf-8")
+
     print(f"步骤6｜输出热力结果 {out_csv}，总行数 {len(heatmap_df)}")
     print(f"总窗口统计人次：{heatmap_df['count'].sum():.0f}")
     print("===== 实时商圈热力模块完成 =====\n")

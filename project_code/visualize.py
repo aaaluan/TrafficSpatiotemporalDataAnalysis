@@ -17,7 +17,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 from mpl_toolkits.mplot3d import Axes3D
 
-from config import RESULT_DIR, FIG_DIR
+from config import RESULT_DIR, FIG_DIR,RES_CSV_DIR
 from utils import setup_chinese_font, parse_time_to_dt
 
 setup_chinese_font()
@@ -39,7 +39,7 @@ COLOR_DICT = {
 def plot_stage3_pie(df_label=None):
     """图1：出行/驻留标签分布饼图"""
     if df_label is None:
-        df_label = pd.read_csv(os.path.join(RESULT_DIR, "stage3_label.csv"), dtype={"imsi": str})
+        df_label = pd.read_csv(os.path.join(RES_CSV_DIR, "stage3_label.csv"), dtype={"imsi": str})
     cnt = df_label["label"].value_counts()
     labels = ["驻留" if x == 0 else "出行" for x in cnt.index]
     colors = [COLOR_DICT["驻留"], COLOR_DICT["出行"]]
@@ -57,7 +57,7 @@ def plot_stage3_pie(df_label=None):
 def plot_purpose_bar(df_purpose=None):
     """图2：出行目的分布柱状图"""
     if df_purpose is None:
-        df_purpose = pd.read_csv(os.path.join(RESULT_DIR, "purpose_result.csv"))
+        df_purpose = pd.read_csv(os.path.join(RES_CSV_DIR, "purpose_result.csv"))
     cnt = df_purpose["final_purpose"].value_counts()
     order = ["居住", "购物", "旅游", "其他"]
     cnt = cnt.reindex([i for i in order if i in cnt.index])
@@ -77,7 +77,7 @@ def plot_purpose_bar(df_purpose=None):
 def plot_mode_bar(df_mode=None):
     """图3：出行方式分布柱状图"""
     if df_mode is None:
-        df_mode = pd.read_csv(os.path.join(RESULT_DIR, "mode_result.csv"))
+        df_mode = pd.read_csv(os.path.join(RES_CSV_DIR, "mode_result.csv"))
     cnt = df_mode["final_mode"].value_counts()
     order = ["地铁", "公交", "小汽车", "其他"]
     cnt = cnt.reindex([i for i in order if i in cnt.index])
@@ -95,29 +95,50 @@ def plot_mode_bar(df_mode=None):
 
 
 def plot_24h_travel_line(df_label=None):
-    """图4：24小时出行人次折线图（只统计label=1出行点）"""
+    """图4：24小时出行 / 驻留人次分布，双折线图（label=1出行，label=0驻留）"""
     if df_label is None:
-        df_label = pd.read_csv(os.path.join(RESULT_DIR, "stage3_label.csv"), dtype={"imsi": str})
+        df_label = pd.read_csv(os.path.join(RES_CSV_DIR, "stage3_label.csv"), dtype={"imsi": str})
     df_label["time_dt"] = parse_time_to_dt(df_label["time"])
+
+    # 出行：label ==1
     df_travel = df_label[df_label["label"] == 1]
     df_travel["hour"] = df_travel["time_dt"].dt.hour
-    hour_cnt = df_travel.groupby("hour").size().reindex(range(0, 24), fill_value=0)
+    hour_travel_cnt = df_travel.groupby("hour").size().reindex(range(0, 24), fill_value=0)
+
+    # 驻留：label ==0 【驻留统计】
+    df_stay = df_label[df_label["label"] == 0]
+    df_stay["hour"] = df_stay["time_dt"].dt.hour
+    hour_stay_cnt = df_stay.groupby("hour").size().reindex(range(0, 24), fill_value=0)
+
     fig, ax = plt.subplots(figsize=(12, 6))
-    ax.plot(hour_cnt.index, hour_cnt.values, marker="o", color=COLOR_DICT["出行"], linewidth=2)
-    ax.fill_between(hour_cnt.index, hour_cnt.values, alpha=0.2, color=COLOR_DICT["出行"])
-    ax.set_title("24小时出行人次折线图", fontsize=14, )
+    # 出行红线
+    ax.plot(hour_travel_cnt.index, hour_travel_cnt.values, marker="o", color=COLOR_DICT["出行"], linewidth=2, label="出行")
+    ax.fill_between(hour_travel_cnt.index, hour_travel_cnt.values, alpha=0.2, color=COLOR_DICT["出行"])
+
+    # 驻留绿线（方形marker，和目标图一致）
+    ax.plot(hour_stay_cnt.index, hour_stay_cnt.values, marker="s", color=COLOR_DICT["驻留"], linewidth=2, label="驻留")
+
+    # 早高峰8时标注（红色箭头文字，匹配参考图）
+    peak_h = 8
+    peak_y = hour_travel_cnt.loc[peak_h]
+    ax.annotate("早高峰 8时", xy=(peak_h, peak_y), xytext=(5, peak_y + 50),
+                arrowprops=dict(arrowstyle="->", color='red'), fontsize=12, color='red')
+
+    ax.set_title("24小时出行 / 驻留人次分布", fontsize=14)
     ax.set_xlabel("小时")
-    ax.set_ylabel("出行人次")
+    ax.set_ylabel("人次")
     ax.set_xticks(range(0, 24))
+    ax.legend(loc="upper right")  # 右上角图例
     ax.grid(alpha=0.3, linestyle="--")
     plt.tight_layout()
     return fig
 
 
+
 def plot_biz_hour_heatmap(df_heat=None):
     """图5：Top10商圈 × 24小时人次热力图【读取heatmap_result.csv】"""
     if df_heat is None:
-        df_heat = pd.read_csv(os.path.join(RESULT_DIR, "heatmap_result.csv"))
+        df_heat = pd.read_csv(os.path.join(RES_CSV_DIR, "heatmap_result.csv"))
     df_heat["time_dt"] = pd.to_datetime(df_heat["time"])
     biz_total = df_heat.groupby("biz_name")["count"].sum().sort_values(ascending=False)
     top10 = biz_total.head(10).index.tolist()
@@ -147,7 +168,7 @@ def plot_top5_3d_traj(df_label=None):
     X：经度，Y：纬度，Z：时间(小时+分钟)
     """
     if df_label is None:
-        df_label = pd.read_csv(os.path.join(RESULT_DIR, "stage3_label.csv"), dtype={"imsi": str})
+        df_label = pd.read_csv(os.path.join(RES_CSV_DIR, "stage3_label.csv"), dtype={"imsi": str})
     df_label["time_dt"] = parse_time_to_dt(df_label["time"])
     df_label = df_label.dropna(subset=["time_dt", "lon", "lat"])
     # 取点数最多Top5用户

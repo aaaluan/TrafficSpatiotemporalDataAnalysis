@@ -1,20 +1,28 @@
-# Python缓存文件
+# Python 缓存
 __pycache__/
-*.pyc
-*.pyo
-*.pyd
+*.py[cod]
 
-# 虚拟环境，不要提交到git
-.env-traffic/
+# 虚拟环境
 .venv/
+.env-traffic/
+venv/
 
-# VS Code
+# Jupyter
+.ipynb_checkpoints/
+
+# 编辑器
 .vscode/
+.idea/
 *.code-workspace
 
-# 日志文件
-*.log
-
-# Windows系统文件
+# 系统文件
 Thumbs.db
 .DS_Store
+desktop.ini
+
+# 日志
+*.log
+
+# 大体积数据与中间结果（本地保留，不入库）
+data/
+result/res_csv/

@@ -5,7 +5,7 @@ data_clean → tr_stage1 → tr_stage2 → tr_stage3 → purpose → mode → he
 输出：所有csv结果 + figures下6张png图片
 """
 import os
-from config import RESULT_DIR, FIG_DIR
+from config import RES_CSV_DIR, FIG_DIR
 from data_clean import clean_data
 from tr_stage1 import stage1
 from tr_stage2 import stage2
@@ -20,9 +20,10 @@ def main():
     print("=" * 75)
     print("交通时空大数据分析系统 离线完整流水线启动")
     print("=" * 75)
-    os.makedirs(RESULT_DIR, exist_ok=True)
+    # 创建结果目录，如果不存在则创建
+    os.makedirs(RES_CSV_DIR, exist_ok=True)
     os.makedirs(FIG_DIR, exist_ok=True)
-
+    # 启动项目流水线
     # 用户轨迹识别流水线
     clean_data()
     stage1()
@@ -30,15 +31,10 @@ def main():
     stage3()
     purpose_analysis()
     mode_analysis()
-
-    # Day09 实时商圈热力分析（独立模块，读取实时流数据）
     heatmap_analysis()
-
-    # Day10 综合可视化生成全部6张图
     visualize_all_save()
-
     print("\n" + "=" * 75)
-    print("全部模块执行完成！结果目录：", RESULT_DIR)
+    print("全部模块执行完成！结果目录：", RES_CSV_DIR)
     print("=" * 75)
 
 

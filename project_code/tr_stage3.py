@@ -1,7 +1,7 @@
 import os
 import pandas as pd
 import numpy as np
-from config import RESULT_DIR, DIST_THRESHOLD, TIME_THRESHOLD
+from config import (RESULT_DIR, DIST_THRESHOLD, TIME_THRESHOLD,RES_CSV_DIR)
 from utils import haversine
 
 
@@ -11,7 +11,7 @@ def stage3():
     print("=" * 60)
 
     # 读取阶段2结果
-    cluster_path = os.path.join(RESULT_DIR, "stage2_cluster.csv")
+    cluster_path = os.path.join(RES_CSV_DIR, "stage2_cluster.csv")
     if not os.path.exists(cluster_path):
         print("错误：请先运行 tr_stage2.py")
         return None
@@ -75,7 +75,7 @@ def stage3():
           f"({(df['label'] == 1).mean()*100:.1f}%)")
 
     # 输出
-    output_path = os.path.join(RESULT_DIR, "stage3_label.csv")
+    output_path = os.path.join(RES_CSV_DIR, "stage3_label.csv")
     output_df = df[["imsi", "time", "lac_id", "cell_id", "lon", "lat", "label"]].copy()
     output_df = output_df.sort_values(["imsi", "time"]).reset_index(drop=True)
     output_df.to_csv(output_path, index=False, encoding="utf-8")
@@ -83,7 +83,7 @@ def stage3():
     print(f"  行数: {len(output_df)}")
 
     # 同时保存完整结果（含中间字段，供分析使用）
-    full_path = os.path.join(RESULT_DIR, "stage3_full.csv")
+    full_path = os.path.join(RES_CSV_DIR, "stage3_full.csv")
     df.to_csv(full_path, index=False, encoding="utf-8")
     print(f"完整结果: {full_path}")
 

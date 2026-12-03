@@ -4,6 +4,7 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_DIR = os.path.join(BASE_DIR, "data")
 RESULT_DIR = os.path.join(BASE_DIR, "result")
 FIG_DIR = os.path.join(RESULT_DIR, "figures")
+RES_CSV_DIR = os.path.join(RESULT_DIR,"res_csv")
 
 # 数据文件
 RAW_FILE = "原始数据.csv"

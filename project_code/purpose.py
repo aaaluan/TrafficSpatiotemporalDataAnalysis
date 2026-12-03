@@ -4,13 +4,13 @@ import os
 
 from config import LIVING_DURATION_THRESHOLD,PURPOSE_MATCH_THRESHOLD
 from utils import parse_time_to_dt,haversine,Timer
-from config import DATA_DIR, RESULT_DIR
+from config import DATA_DIR, RES_CSV_DIR
 
 #  模块三 识别出行目的
 
 # 切驻留段
 def purpose_analysis():
-    label_path = os.path.join(RESULT_DIR,"stage3_label.csv")
+    label_path = os.path.join(RES_CSV_DIR,"stage3_label.csv")
     if not os.path.exists(label_path):
         print("错误：请先运行tr_stage3.py")
         return None
@@ -75,7 +75,7 @@ def purpose_analysis():
       print(f"出行目的的分布：{agg['final_purpose'].value_counts()}")
 
     # 输出
-    out_path = os.path.join(RESULT_DIR,"purpose_result.csv")
+    out_path = os.path.join(RES_CSV_DIR,"purpose_result.csv")
     output_cols = ['imsi', 'start_time', 'end_time','duration_hours' ,'points', 'center_lon','center_lat',
                    'purpose_by_time', 'nearest_poi_name', 'nearest_poi_type', 'nearest_dist_m',
                    'match_success', 'final_purpose']

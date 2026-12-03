@@ -1,15 +1,15 @@
 import os
 import pandas as pd
 import numpy as np
-from config import (DATA_DIR,RESULT_DIR,RAW_FILE, BS_FILE,
+from config import (DATA_DIR,RESULT_DIR,RAW_FILE, BS_FILE,RES_CSV_DIR,
                     RAW_COLS,TARGET_DATE,MIN_RECORDS_PER_USER,
                     SAMPLE_ROWS,LON_MAX,LON_MIN,LAT_MAX,LAT_MIN)
 
 def _ms_to_yyyymmddhhmmss(ms_series):
     ms = pd.to_numeric(ms_series, errors="coerce")
-    dt_utc = pd.to_datetime(ms, unit="ms", utc=True, errors="coerce")
-    dt_bj = dt_utc.dt.tz_convert("Asia/Shanghai")
-    return dt_bj.dt.strftime("%Y%m%d%H%M%S")
+    dt_china = pd.to_datetime(ms, unit="ms",  errors="coerce")
+
+    return dt_china.dt.strftime("%Y%m%d%H%M%S")
 
 def clean_data():
     print("="*60)
@@ -96,7 +96,7 @@ def clean_data():
     # 输出
     out_cols = ["imsi", "time", "lac_id", "cell_id", "lon", "lat"]
     out = df[out_cols].reset_index(drop=True)
-    out_path = os.path.join(RESULT_DIR, "cleaned_data.csv")
+    out_path = os.path.join(RES_CSV_DIR, "cleaned_data.csv")
     out.to_csv(out_path, index=False, encoding="utf-8")
     print(f"\n[输出] {out_path}  {len(out)} 行")
     print(f"[验证] 日期={out['time'].str[:8].unique().tolist()}")

@@ -1,7 +1,7 @@
 import os
 import pandas as pd
 import numpy as np
-from config import (RESULT_DIR, K_MIN, K_MAX, RANDOM_STATE,
+from config import (RESULT_DIR, K_MIN, K_MAX, RANDOM_STATE,RES_CSV_DIR,
                     KMEANS_MAX_ITER, KMEANS_TOL)
 
 
@@ -93,7 +93,7 @@ def stage2():
     print("=" * 60)
 
     # 读取阶段1数据
-    full_path = os.path.join(RESULT_DIR, "stage1_full.csv")
+    full_path = os.path.join(RES_CSV_DIR, "stage1_full.csv")
     if not os.path.exists(full_path):
         print("错误：请先运行 tr_stage1.py")
         return None
@@ -156,14 +156,14 @@ def stage2():
     print(f"  驻留点: {(~df['is_travel_stage12']).sum()}")
 
     # 输出
-    cluster_path = os.path.join(RESULT_DIR, "stage2_cluster.csv")
+    cluster_path = os.path.join(RES_CSV_DIR, "stage2_cluster.csv")
     df[["imsi", "time", "lac_id", "cell_id", "lon", "lat",
         "is_travel_stage1", "cluster_id", "best_k",
         "is_singleton", "is_travel_stage2", "is_travel_stage12"]
     ].to_csv(cluster_path, index=False, encoding="utf-8")
     print(f"\n聚类结果: {cluster_path}")
 
-    travel_path = os.path.join(RESULT_DIR, "stage2_travel_points.csv")
+    travel_path = os.path.join(RES_CSV_DIR, "stage2_travel_points.csv")
     df[df["is_travel_stage12"]][
         ["imsi", "time", "lac_id", "cell_id", "lon", "lat"]
     ].to_csv(travel_path, index=False, encoding="utf-8")

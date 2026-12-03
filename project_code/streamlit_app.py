@@ -8,7 +8,7 @@ Web Dashboard，两行三列卡片布局，对应Day10的6张标准图
 import os
 import streamlit as st
 import pandas as pd
-from config import RESULT_DIR, FIG_DIR
+from config import RESULT_DIR, FIG_DIR,RES_CSV_DIR
 from visualize import (
     plot_stage3_pie,
     plot_purpose_bar,
@@ -25,10 +25,10 @@ st.markdown("数据源：沈阳2018‑10‑03信令与实时流数据 | 技术�
 
 @st.cache_data(show_spinner="正在加载分析结果CSV……")
 def load_all_result():
-    df_label = pd.read_csv(os.path.join(RESULT_DIR, "stage3_label.csv"), dtype={"imsi": str})
-    df_purpose = pd.read_csv(os.path.join(RESULT_DIR, "purpose_result.csv"))
-    df_mode = pd.read_csv(os.path.join(RESULT_DIR, "mode_result.csv"))
-    df_heat = pd.read_csv(os.path.join(RESULT_DIR, "heatmap_result.csv"))
+    df_label = pd.read_csv(os.path.join(RES_CSV_DIR, "stage3_label.csv"), dtype={"imsi": str})
+    df_purpose = pd.read_csv(os.path.join(RES_CSV_DIR, "purpose_result.csv"))
+    df_mode = pd.read_csv(os.path.join(RES_CSV_DIR, "mode_result.csv"))
+    df_heat = pd.read_csv(os.path.join(RES_CSV_DIR, "heatmap_result.csv"))
     return df_label, df_purpose, df_mode, df_heat
 
 

@@ -1,7 +1,7 @@
 import os
 import pandas as pd
 import numpy as np
-from config import (RESULT_DIR, LOW_FREQ_THRESHOLD, TRAVEL_SPEED_THRESHOLD,
+from config import (RESULT_DIR, LOW_FREQ_THRESHOLD, TRAVEL_SPEED_THRESHOLD,RES_CSV_DIR,
                     ABNORMAL_SPEED_THRESHOLD)
 from utils import haversine
 
@@ -11,7 +11,7 @@ def stage1():
     print("阶段1 速度粗筛")
     print("=" * 60)
 
-    path = os.path.join(RESULT_DIR, "cleaned_data.csv")
+    path = os.path.join(RES_CSV_DIR, "cleaned_data.csv")
     if not os.path.exists(path):
         raise FileNotFoundError(f"请先运行 data_clean.py：{path}")
 
@@ -91,11 +91,11 @@ def stage1():
     # 输出
     travel_out = df[df["is_travel_stage1"]][
         ["imsi", "time", "lac_id", "cell_id", "lon", "lat", "speed"]]
-    travel_out.to_csv(os.path.join(RESULT_DIR, "stage1_travel_points.csv"),
+    travel_out.to_csv(os.path.join(RES_CSV_DIR, "stage1_travel_points.csv"),
                       index=False, encoding="utf-8")
-    seg_stats.to_csv(os.path.join(RESULT_DIR, "stage1_segments.csv"),
+    seg_stats.to_csv(os.path.join(RES_CSV_DIR, "stage1_segments.csv"),
                      index=False, encoding="utf-8")
-    df.to_csv(os.path.join(RESULT_DIR, "stage1_full.csv"),
+    df.to_csv(os.path.join(RES_CSV_DIR, "stage1_full.csv"),
               index=False, encoding="utf-8")
     print(f"[输出] stage1_travel_points.csv / stage1_segments.csv / stage1_full.csv")
     return df

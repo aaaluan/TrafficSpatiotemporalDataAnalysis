@@ -8,11 +8,11 @@
 import pandas as pd
 import numpy as np
 import os
-from config import RESULT_DIR,DATA_DIR,MATCH_THRESHOLD,SUBWAY_MIN_POINTS,BUS_MIN_POINTS,SPEED_OTHER ,SPEED_BUS
+from config import RES_CSV_DIR,DATA_DIR,MATCH_THRESHOLD,SUBWAY_MIN_POINTS,BUS_MIN_POINTS,SPEED_OTHER ,SPEED_BUS
 from utils import haversine,Timer
 
 def mode_analysis():
-    df = pd.read_csv(os.path.join(RESULT_DIR,"stage3_label.csv"),
+    df = pd.read_csv(os.path.join(RES_CSV_DIR,"stage3_label.csv"),
                      dtype = {"imsi":str,"time":str,"lac_id":str,"cell_id":str}
                      )
     print(f"[mode]阶段三结果：{len(df)}行，{df['imsi'].nunique()}用户")
@@ -143,7 +143,7 @@ def mode_analysis():
     print("[mode]最终出行方式：")
     print(segments["final_mode"].value_counts().to_string())
 
-    output_path = os.path.join(RESULT_DIR,"mode_result.csv")
+    output_path = os.path.join(RES_CSV_DIR,"mode_result.csv")
     output_cols = ['imsi','seg_id','start_time','end_time','duration_hours','points',
                    'start_lon','start_lat','end_lon','end_lat',
                    'avg_speeds','mode_by_speed',
